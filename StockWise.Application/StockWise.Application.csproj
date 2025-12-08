@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\StockWise.Domain\StockWise.Domain.csproj" />
+    <ProjectReference Include="..\StockWise.Infrastructure\StockWise.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -15,6 +16,13 @@
     <Folder Include="Mappers\" />
     <Folder Include="Exceptions\" />
     <Folder Include="Services\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" Version="14.0.0" />
+    <PackageReference Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="11.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="8.0.22" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.15.0" />
   </ItemGroup>
 
 </Project>
