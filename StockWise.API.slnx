@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="StockWise.API/StockWise.API.csproj" />
+  <Project Path="StockWise.Application/StockWise.Application.csproj" />
+  <Project Path="StockWise.Domain/StockWise.Domain.csproj" />
+  <Project Path="StockWise.Infrastructure/StockWise.Infrastructure.csproj" />
+</Solution>
