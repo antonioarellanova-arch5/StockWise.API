@@ -1,10 +1,16 @@
 using MediatR;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using StockWise.Application.Mappers;
+using StockWise.Application.Services;
 using StockWise.Domain.Entities;
 using StockWise.Domain.Interfaces;
 using StockWise.Infrastructure.Persistence;
+using StockWise.Infrastructure.Repositories;
 using StockWise.Infrastructure.Security;
+using System.Text;
 using LoginRequest = StockWise.Application.Features.Users.Commands.LoginRequest;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,9 +22,16 @@ builder.Services.AddDbContext<StockWiseDbContext>(options =>
     options.UseSqlServer(connectionString, b =>
         b.MigrationsAssembly("StockWise.Infrastructure"))); // Redirigimos las migraciones
 
+// Registrar AutoMapper manualmente
+builder.Services.AddAutoMapper(cfg =>
+{
+    cfg.AddProfile<MappingProfile>();
+});
 
 builder.Services.AddScoped<IJwtGenerator, JwtGenerator>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
 
 // Esta línea le dice a MediatR: "Mira en el proyecto donde está definido
 // LoginRequest y registra todos los Handlers que encuentres"
@@ -61,6 +74,29 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+
+
+// 1. Configurar los Esquemas por Defecto
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+// 2. Configurar cómo validar el Token
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
+        ValidateIssuer = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidateAudience = true,
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
+    };
+});
 
 var app = builder.Build();
 
