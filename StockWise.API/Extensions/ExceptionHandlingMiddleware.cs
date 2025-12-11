@@ -66,54 +66,43 @@ namespace StockWise.API.Extensions
             context.Response.ContentType = "application/problem+json";
             context.Response.StatusCode = (int)statusCode;
 
-            // 4. Crear el objeto ProblemDetails
-            var problemDetails = new ProblemDetails
+            // 4. Crear el objeto ApiError
+            var error = new ApiError
             {
-                Status = context.Response.StatusCode,
-                Title = title,
                 Type = type,
-                Detail = detail // Usamos el mensaje de la excepción como detalle
+                Title = title,
+                Status = (int)statusCode,
+                Detail = detail
             };
 
             // 5. Serializar y escribir la respuesta
-            return context.Response.WriteAsJsonAsync(problemDetails);
+            //return context.Response.WriteAsJsonAsync(problemDetails);
+            return context.Response.WriteAsJsonAsync(error);
+
         }
 
     }
+
+    internal class ApiError
+    {
+        /// <summary>
+        /// URL que identifica el tipo de error (siguiendo el RFC 7807).
+        /// </summary>
+        public string Type { get; set; }
+
+        /// <summary>
+        /// Título breve del tipo de error (ej. "Resource Not Found").
+        /// </summary>
+        public string Title { get; set; }
+
+        /// <summary>
+        /// Código de estado HTTP de la respuesta de error (400, 404, 500).
+        /// </summary>
+        public int Status { get; set; }
+
+        /// <summary>
+        /// Detalle específico de la instancia del error (ej. "La entidad 'Product' (5) no fue encontrada.").
+        /// </summary>
+        public string Detail { get; set; }
+    }
 }
-
-
-
-
-//private static Task HandleExceptionAsync(HttpContext context, Exception exception)
-//{
-//    // 1. Asignar el código de estado por defecto (500 Internal Server Error)
-//    var statusCode = HttpStatusCode.InternalServerError;
-//    var message = "An internal server error occurred.";
-//    string type = "https://tools.ietf.org/html/rfc7231#section-6.6.1"; // 500 error type
-
-//    // 2. Mapear excepciones específicas
-//    if (exception is NotFoundException)
-//    {
-//        statusCode = HttpStatusCode.NotFound; // 404
-//        message = exception.Message;
-//        type = "https://tools.ietf.org/html/rfc7231#section-6.5.4"; // 404 error type
-//    }
-//    // Aquí se podrían añadir otros casos: ValidationException (400), ForbiddenException (403), etc.
-
-//    // 3. Configurar la respuesta
-//    context.Response.ContentType = "application/problem+json";
-//    context.Response.StatusCode = (int)statusCode;
-
-//    // 4. Crear el objeto ProblemDetails
-//    var problemDetails = new ProblemDetails
-//    {
-//        Status = context.Response.StatusCode,
-//        Title = message,
-//        Type = type,
-//        Detail = exception.Message
-//    };
-
-//    // 5. Serializar y escribir la respuesta
-//    return context.Response.WriteAsJsonAsync(problemDetails);
-//}

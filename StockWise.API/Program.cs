@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using StockWise.API.Extensions;
+using StockWise.API.Filters;
 using StockWise.Application.Mappers;
 using StockWise.Application.Services;
 using StockWise.Domain.Entities;
@@ -11,6 +12,7 @@ using StockWise.Domain.Interfaces;
 using StockWise.Infrastructure.Persistence;
 using StockWise.Infrastructure.Repositories;
 using StockWise.Infrastructure.Security;
+using System.Reflection;
 using System.Text;
 using LoginRequest = StockWise.Application.Features.Users.Commands.LoginRequest;
 
@@ -33,6 +35,7 @@ builder.Services.AddScoped<IJwtGenerator, JwtGenerator>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<ValidatePositiveIdFilter>();
 
 // Esta línea le dice a MediatR: "Mira en el proyecto donde está definido
 // LoginRequest y registra todos los Handlers que encuentres"
@@ -55,6 +58,23 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new() { Title = "StockWise API", Version = "v1" });
 
+    // PASO CRUCIAL: Incluir comentarios XML para los DTOs y métodos
+    var apiXmlPath = Path.Combine(AppContext.BaseDirectory,
+                                    $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
+
+    if (File.Exists(apiXmlPath))
+    {
+        c.IncludeXmlComments(apiXmlPath, includeControllerXmlComments: true);
+    }
+
+    // PASO 2: Incluir el XML de la capa de DTOs (StockWise.Application)
+    // Asume que el nombre de la asamblea de DTOs es StockWise.Application
+    var appXmlPath = Path.Combine(AppContext.BaseDirectory, "StockWise.Application.xml");
+
+    if (File.Exists(appXmlPath))
+    {
+        c.IncludeXmlComments(appXmlPath);
+    }
     // Definimos el esquema de seguridad (JWT)
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
     {
