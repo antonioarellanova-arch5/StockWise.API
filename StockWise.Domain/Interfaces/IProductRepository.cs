@@ -15,5 +15,6 @@ namespace StockWise.Domain.Interfaces
         Task<bool> SaveChangesAsync(); // Para guardar cambios en la DB
         void Update(Product product);
         void Delete(Product product);
+        Task<Product?> GetByNameAsync(string name);
     }
 }

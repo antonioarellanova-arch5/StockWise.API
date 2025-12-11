@@ -1,4 +1,5 @@
-﻿using StockWise.Domain.Entities;
+﻿using StockWise.Application.Exceptions;
+using StockWise.Domain.Entities;
 using StockWise.Domain.Interfaces;
 
 namespace StockWise.Application.Services
@@ -17,13 +18,28 @@ namespace StockWise.Application.Services
             return await _repository.GetAllAsync();
         }
 
-        public async Task<Product?> GetProductByIdAsync(int id)
+        public async Task<Product> GetProductByIdAsync(int id)
         {
-            return await _repository.GetByIdAsync(id);
+            var product = await _repository.GetByIdAsync(id);
+
+            if (product == null)
+            {
+                throw new NotFoundException(nameof(Product), id);
+            }
+            return product;
         }
 
         public async Task<Product> CreateProductAsync(Product newProduct)
         {
+            // Chequeo de Conflicto de Negocio (Nombre de producto único)
+            var existingProduct = await _repository.GetByNameAsync(newProduct.Name);
+
+            if (existingProduct != null)
+            {
+                // Lanzar la ConflictException si el nombre ya está en uso.
+                throw new ConflictException("Product", newProduct.Name);
+            }
+
             await _repository.AddAsync(newProduct);
             await _repository.SaveChangesAsync();
 
@@ -33,7 +49,7 @@ namespace StockWise.Application.Services
 
             if (createdProductWithDetails == null)
             {
-                throw new Exception("Error retrieving the created product.");
+                throw new InvalidOperationException($"Failed to retrieve the created Product with ID {newProduct.Id}. Data integrity error.");
             }
 
             return createdProductWithDetails;
@@ -46,7 +62,21 @@ namespace StockWise.Application.Services
 
             if (existingProduct == null)
             {
-                return null;
+                // Lanzar la NotFoundException en lugar de retornar null.
+                // El Middleware atrapará esto y lo convertirá en un 404.
+                throw new NotFoundException(nameof(Product), updatedProduct.Id);
+            }
+
+            // Chequeo de Conflicto de Negocio (Nombre de producto único)
+            // Si el nombre ha cambiado Y ya existe otro producto con ese nuevo nombre
+            if (existingProduct.Name != updatedProduct.Name)
+            {
+                var productWithNewName = await _repository.GetByNameAsync(updatedProduct.Name);
+
+                if (productWithNewName != null)
+                {
+                    throw new ConflictException("Product", updatedProduct.Name);
+                }
             }
 
             // 2. **Actualizar Propiedades (Mapeo Manual en el Servicio):**
@@ -70,20 +100,18 @@ namespace StockWise.Application.Services
             return productWithDetails;
         }
 
-        public async Task<bool> DeleteProductAsync(int id)
+        public async Task DeleteProductAsync(int id) 
         {
             var existingProduct = await _repository.GetByIdAsync(id);
 
             if (existingProduct == null)
             {
-                return false;
+                throw new NotFoundException(nameof(Product), id);
             }
 
             _repository.Delete(existingProduct);
 
-            var success = await _repository.SaveChangesAsync();
-
-            return success;
+            await _repository.SaveChangesAsync();
         }
 
     }
