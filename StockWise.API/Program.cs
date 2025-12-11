@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using StockWise.API.Extensions;
 using StockWise.Application.Mappers;
 using StockWise.Application.Services;
 using StockWise.Domain.Entities;
@@ -39,7 +40,13 @@ builder.Services.AddMediatR(cfg =>
     cfg.RegisterServicesFromAssembly(typeof(LoginRequest).Assembly));
 
 
-builder.Services.AddControllers();
+// Usamos el bloque de configuración para registrar los servicios
+builder.Services.AddControllers(options =>
+{
+    // Aquí irían filtros u opciones si las necesitáramos en el futuro
+    // (Antes estaban los comentarios del ValidateModelFilter)
+});
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
@@ -82,6 +89,7 @@ builder.Services.AddAuthentication(options =>
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 })
+
 // 2. Configurar cómo validar el Token
 .AddJwtBearer(options =>
 {
@@ -109,11 +117,14 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthentication();   // Quién eres
-app.UseAuthorization();   // Qué puedes hacer
+// REGISTRO DEL MIDDLEWARE PERSONALIZADO 
+app.UseCustomExceptionHandler();
+
+// Autenticación ¿Quién eres?
+app.UseAuthentication();
+// Autorización ¿Qué puedes hacer?
+app.UseAuthorization();   
 
 app.MapControllers();
 
 app.Run();
-
-

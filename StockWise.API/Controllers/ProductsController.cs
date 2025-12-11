@@ -9,7 +9,7 @@ namespace StockWise.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize] 
+//[Authorize] 
 public class ProductsController : ControllerBase
 {
     private readonly IProductService _productService;
@@ -37,11 +37,6 @@ public class ProductsController : ControllerBase
     {
         var product = await _productService.GetProductByIdAsync(id);
 
-        if (product == null)
-        {
-            return NotFound($"Product with ID {id} not found.");
-        }
-
         var productDto = _mapper.Map<ProductDto>(product);
 
         return Ok(productDto);
@@ -67,14 +62,10 @@ public class ProductsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<ActionResult<ProductDto>> Update(int id, ProductUpdateDto updateDto)
     {
-        // 1. Validación de Consistencia: El ID de la ruta debe coincidir con el ID del cuerpo
-        if (id != updateDto.Id)
-        {
-            return BadRequest("ID mismatch: The ID in the route must match the ID in the body.");
-        }
-
         // 2. Mapeo de ENTRADA: DTO -> Entidad
         var productEntity = _mapper.Map<Product>(updateDto);
+
+        productEntity.Id = id;
 
         // 3. Llama al Servicio (usa la Entidad)
         var updatedProduct = await _productService.UpdateProductAsync(productEntity);
@@ -91,17 +82,13 @@ public class ProductsController : ControllerBase
         return Ok(updatedDto);
     }
 
-    [HttpDelete("{id}")] 
+    [HttpDelete("{id}")]
     public async Task<ActionResult> Delete(int id)
     {
-        var success = await _productService.DeleteProductAsync(id);
-
-        if (!success)
-        {
-            return NotFound($"Product with ID {id} not found.");
-        }
+        await _productService.DeleteProductAsync(id);
 
         return NoContent();
     }
+
 
 }

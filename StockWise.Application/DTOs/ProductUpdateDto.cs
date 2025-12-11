@@ -4,15 +4,29 @@ namespace StockWise.Application.DTOs
 {
     public class ProductUpdateDto
     {
-        [Required]
-        public int Id { get; set; } 
-        [Required]
-        public string? Name { get; set; }
+
+        [Required(ErrorMessage = "El nombre del producto es obligatorio.")]
+        [MaxLength(200, ErrorMessage = "El nombre no puede exceder los 200 caracteres.")]
+        public string Name { get; set; }
+
         public string? Description { get; set; }
-        [Required]
+
+        [Required(ErrorMessage = "El precio es obligatorio.")]
+        [Range(0.01, (double)decimal.MaxValue, ErrorMessage = "El precio debe ser mayor que cero.")]
         public decimal Price { get; set; }
+
+        [Range(0, int.MaxValue, ErrorMessage = "La cantidad en stock no puede ser negativa.")]
         public int StockQuantity { get; set; }
-        [Required]
+
+        [Required(ErrorMessage = "Debe especificar la Categoría del producto.")]
         public int CategoryId { get; set; }
     }
 }
+
+
+
+
+
+
+
+
