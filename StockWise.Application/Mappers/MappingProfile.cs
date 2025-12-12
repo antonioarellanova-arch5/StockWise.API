@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
-using StockWise.Application.DTOs;
+using StockWise.Application.DTOs.Catergory;
+using StockWise.Application.DTOs.Product;
 using StockWise.Domain.Entities;
 
 namespace StockWise.Application.Mappers
@@ -8,6 +9,8 @@ namespace StockWise.Application.Mappers
     {
         public MappingProfile()
         {
+            //*******  PRODUCT  ********//
+
             // Mapeo de SALIDA (Entity -> DTO)
             CreateMap<Product, ProductDto>()
                 .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name));
@@ -21,6 +24,14 @@ namespace StockWise.Application.Mappers
 
             CreateMap<ProductUpdateDto, Product>()
                 .ForMember(dest => dest.Category, opt => opt.Ignore()); // Ignoramos la navegación Category
+
+
+
+            //*******  CATEGROY  ********//
+            CreateMap<Category, CategoryDto>();
+            CreateMap<CreateCategoryDto, Category>();
         }
+
+
     }
 }

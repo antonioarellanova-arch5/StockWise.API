@@ -7,10 +7,12 @@ namespace StockWise.Application.Services
     public class ProductService : IProductService
     {
         private readonly IProductRepository _repository;
+        private readonly ICategoryRepository _categoryRepository; 
 
-        public ProductService(IProductRepository repository)
+        public ProductService(IProductRepository repository, ICategoryRepository categoryRepository)
         {
             _repository = repository;
+            _categoryRepository = categoryRepository;
         }
 
         public async Task<IEnumerable<Product>> GetAllProductsAsync()
@@ -31,6 +33,15 @@ namespace StockWise.Application.Services
 
         public async Task<Product> CreateProductAsync(Product newProduct)
         {
+            // VALIDACIÓN DE CLAVE FORÁNEA
+            // Usamos el repositorio inyectado para validar la existencia de la Categoría.
+            var existingCategory = await _categoryRepository.GetByIdAsync(newProduct.CategoryId);
+
+            if (existingCategory == null)
+            {
+                throw new NotFoundException(nameof(Category), newProduct.CategoryId);
+            }
+
             // Chequeo de Conflicto de Negocio (Nombre de producto único)
             var existingProduct = await _repository.GetByNameAsync(newProduct.Name);
 
