@@ -1,4 +1,4 @@
-﻿namespace StockWise.Application.DTOs
+﻿namespace StockWise.Application.DTOs.Product
 {
     public class ProductDto
     {

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StockWise.API.Extensions;
 using StockWise.API.Filters;
-using StockWise.Application.DTOs;
+using StockWise.Application.DTOs.Product;
 using StockWise.Application.Services;
 using StockWise.Domain.Entities;
 
@@ -11,7 +11,7 @@ namespace StockWise.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-//[Authorize] 
+[Authorize]
 public class ProductsController : ControllerBase
 {
     private readonly IProductService _productService;
@@ -45,7 +45,7 @@ public class ProductsController : ControllerBase
     /// Retrieves the product with the specified identifier.
     /// </summary>
     /// <param name="id">The unique identifier of the product to retrieve. Must be a positive integer.</param>
-    /// <example>5</example>
+    /// <example>GET /api/products/5</example>
     /// <returns>An <see cref="ActionResult{T}"/> containing a <see cref="ProductDto"/> if the product is found; a 404 Not Found
     /// response if the product does not exist; or a 400 Bad Request response if the identifier is invalid.</returns>
     [HttpGet("{id}")]
