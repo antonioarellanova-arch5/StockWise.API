@@ -17,13 +17,22 @@ namespace StockWise.Infrastructure.Repositories
 
         public async Task<IEnumerable<Product>> GetAllAsync()
         {
-            // Incluimos la categoría para que no venga nula (Eager Loading)
-            return await _context.Products.Include(p => p.Category).ToListAsync();
+            return await _context.Products
+               .Include(p => p.Category)
+               .Include(p => p.ProductSuppliers)
+                   .ThenInclude(ps => ps.Supplier)
+               .ToListAsync();
         }
 
         public async Task<Product?> GetByIdAsync(int id)
         {
-            return await _context.Products.Include(p => p.Category).FirstOrDefaultAsync(x => x.Id == id);
+            return await _context.Products
+                .Include(p => p.Category)
+                // Incluye la tabla de join N:M
+                .Include(p => p.ProductSuppliers)
+                    // Luego, incluye la entidad Supplier a través de esa tabla de join
+                    .ThenInclude(ps => ps.Supplier)
+                .FirstOrDefaultAsync(p => p.Id == id);
         }
 
         public async Task AddAsync(Product product) => await _context.Products.AddAsync(product);

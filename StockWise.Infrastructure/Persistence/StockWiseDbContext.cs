@@ -1,10 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using StockWise.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace StockWise.Infrastructure.Persistence
 {
@@ -15,12 +10,31 @@ namespace StockWise.Infrastructure.Persistence
             : base(options)
         {
         }
+
+        public DbSet<User> Users { get; set; } = null!;
         public DbSet<Product> Products { get; set; } = null!;
         public DbSet<Category> Categories { get; set; } = null!;
-        public DbSet<User> Users { get; set; } = null!;
+
+        public DbSet<Supplier> Suppliers { get; set; } 
+        public DbSet<ProductSupplier> ProductSuppliers { get; set; } 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // Configuración de la clave compuesta para la relación N:M
+            modelBuilder.Entity<ProductSupplier>()
+                .HasKey(ps => new { ps.ProductId, ps.SupplierId }); // Clave compuesta
+
+            // Configuración de las Claves Foráneas de la tabla ProductSupplier
+            modelBuilder.Entity<ProductSupplier>()
+                .HasOne(ps => ps.Product) // Un ProductSupplier tiene un Product
+                .WithMany(p => p.ProductSuppliers) // El Product tiene muchos ProductSuppliers
+                .HasForeignKey(ps => ps.ProductId);
+
+            modelBuilder.Entity<ProductSupplier>()
+                .HasOne(ps => ps.Supplier) // Un ProductSupplier tiene un Supplier
+                .WithMany(s => s.ProductSuppliers) // El Supplier tiene muchos ProductSuppliers
+                .HasForeignKey(ps => ps.SupplierId);
+
             base.OnModelCreating(modelBuilder);
 
             // Configuración de precisión para el precio (Recomendado para SQL Server)

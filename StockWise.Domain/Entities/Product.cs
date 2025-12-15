@@ -14,5 +14,8 @@ namespace StockWise.Domain.Entities
 
         // Propiedad de navegación
         public virtual Category Category { get; set; } = null!;
+
+        // Propiedad de Navegación N:M (usando la entidad de Join)
+        public ICollection<ProductSupplier> ProductSuppliers { get; set; } = new List<ProductSupplier>();
     }
 }
