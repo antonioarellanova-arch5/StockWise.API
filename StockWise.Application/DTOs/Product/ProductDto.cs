@@ -1,4 +1,6 @@
-﻿namespace StockWise.Application.DTOs.Product
+﻿using StockWise.Application.DTOs.Supplier;
+
+namespace StockWise.Application.DTOs.Product
 {
     public class ProductDto
     {
@@ -31,6 +33,9 @@
         /// Name of the category to which the product belongs.
         /// </summary>
         public string CategoryName { get; set; }
+
+        // Propiedad para mostrar los proveedores asociados
+        public ICollection<SupplierRelationshipDto> Suppliers { get; set; } = new List<SupplierRelationshipDto>();
     }
 }
 
