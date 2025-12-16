@@ -3,4 +3,5 @@
   <Project Path="StockWise.Application/StockWise.Application.csproj" />
   <Project Path="StockWise.Domain/StockWise.Domain.csproj" />
   <Project Path="StockWise.Infrastructure/StockWise.Infrastructure.csproj" />
+  <Project Path="StockWise.Tests/StockWise.Tests.csproj" Id="96d6645e-753a-402e-aefc-9b58a8819d74" />
 </Solution>

@@ -1,26 +1,22 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StockWise.API.Extensions;
 using StockWise.API.Filters;
 using StockWise.Application.DTOs.Product;
-using StockWise.Application.Services;
-using StockWise.Domain.Entities;
+using StockWise.Application.Interfaces;
 
 namespace StockWise.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-//[Authorize]
+[Authorize]
 public class ProductsController : ControllerBase
 {
     private readonly IProductService _productService;
-    private readonly IMapper _mapper;
 
-    public ProductsController(IProductService productService, IMapper mapper)
+    public ProductsController(IProductService productService)
     {
         _productService = productService;
-        _mapper = mapper;
     }
 
     /// <summary>
@@ -34,10 +30,7 @@ public class ProductsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ApiError))]
     public async Task<ActionResult<IEnumerable<ProductDto>>> GetAll()
     {
-        var products = await _productService.GetAllProductsAsync();
-
-        var productDtos = _mapper.Map<List<ProductDto>>(products);
-
+        var productDtos = await _productService.GetAllProductsAsync();
         return Ok(productDtos);
     }
 
@@ -56,9 +49,7 @@ public class ProductsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ApiError))]
     public async Task<ActionResult<ProductDto>> GetProductById(int id)
     {
-        var product = await _productService.GetProductByIdAsync(id);
-
-        var productDto = _mapper.Map<ProductDto>(product);
+        var productDto = await _productService.GetProductByIdAsync(id);
 
         return Ok(productDto);
     }
@@ -80,17 +71,8 @@ public class ProductsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ApiError))]
     public async Task<ActionResult<ProductDto>> Create(CreateProductDto createDto)
     {
-        // 1. Mapeo de ENTRADA: DTO -> Entidad
-        var productEntity = _mapper.Map<Product>(createDto);
+        var createdDto = await _productService.CreateProductAsync(createDto);
 
-        // 2. Llama al Servicio (usa la Entidad)
-        var createdProduct = await _productService.CreateProductAsync(productEntity);
-
-        // 3. Mapeo de SALIDA: Entidad -> DTO (para devolver el resultado con el ID)
-        var createdDto = _mapper.Map<ProductDto>(createdProduct);
-
-        // 4. Devuelve la respuesta 201 Created con la URL del nuevo recurso
-        // Usamos GetProductById (que crearemos luego) como placeholder para la URL
         return CreatedAtAction(nameof(GetProductById), new { id = createdDto.Id }, createdDto);
     }
 
@@ -113,16 +95,7 @@ public class ProductsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ApiError))]
     public async Task<ActionResult<ProductDto>> Update(int id, ProductUpdateDto updateDto)
     {
-        // 1. Mapeo de ENTRADA: DTO -> Entidad
-        var productEntity = _mapper.Map<Product>(updateDto);
-
-        productEntity.Id = id;
-
-        // 2. Llama al Servicio (usa la Entidad)
-        var updatedProduct = await _productService.UpdateProductAsync(productEntity);
-
-        // 3. Mapeo de SALIDA: Entidad -> DTO (para devolver el resultado actualizado)
-        var updatedDto = _mapper.Map<ProductDto>(updatedProduct);
+        var updatedDto = await _productService.UpdateProductAsync(id, updateDto);
 
         return Ok(updatedDto);
     }

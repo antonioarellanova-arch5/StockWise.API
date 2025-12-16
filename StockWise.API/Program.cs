@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using StockWise.API.Extensions;
 using StockWise.API.Filters;
+using StockWise.Application.Interfaces;
 using StockWise.Application.Mappers;
 using StockWise.Application.Services;
 using StockWise.Domain.Entities;

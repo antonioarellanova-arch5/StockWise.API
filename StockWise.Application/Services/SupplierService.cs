@@ -1,4 +1,7 @@
-﻿using StockWise.Application.Exceptions;
+﻿using AutoMapper;
+using StockWise.Application.DTOs.Supplier;
+using StockWise.Application.Exceptions;
+using StockWise.Application.Interfaces;
 using StockWise.Domain.Entities;
 using StockWise.Domain.Interfaces;
 
@@ -8,27 +11,34 @@ namespace StockWise.Application.Services
     {
         private readonly ISupplierRepository _repository;
         private readonly IProductRepository _productRepository;
+        private readonly IMapper _mapper;
 
-        public SupplierService(ISupplierRepository repository, IProductRepository productRepository)
+        public SupplierService(ISupplierRepository repository, IProductRepository productRepository, IMapper mapper)
         {
             _repository = repository;
             _productRepository = productRepository;
+            _mapper = mapper;
         }
 
-        public async Task<IEnumerable<Supplier>> GetAllSuppliersAsync()
+        public async Task<IEnumerable<SupplierDto>> GetAllSuppliersAsync()
         {
-            return await _repository.GetAllAsync();
+            var supplier = await _repository.GetAllAsync();
+
+            return _mapper.Map<IEnumerable<SupplierDto>>(supplier);
         }
 
-        public async Task<Supplier> GetSupplierByIdAsync(int id)
+        public async Task<SupplierDto> GetSupplierByIdAsync(int id)
         {
-            var product = await _repository.GetByIdAsync(id);
+            var supplier = await _repository.GetByIdAsync(id);
 
-            if (product == null)
+            if (supplier == null)
             {
                 throw new NotFoundException(nameof(Supplier), id);
             }
-            return product;
+
+            var supplierDto = _mapper.Map<SupplierDto>(supplier);
+
+            return supplierDto;
         }
 
         public async Task<Supplier> CreateSupplierAsync(Supplier newSupplier)
@@ -47,43 +57,72 @@ namespace StockWise.Application.Services
 
             if (createdSupplierWithDetails == null)
             {
-                throw new InvalidOperationException($"Failed to retrieve the created Supplier with ID {newSupplier.Id}. Data integrity error.");
+                throw new InvalidOperationException($"Failed to retrieve the created Supplier " +
+                    $"with ID {newSupplier.Id}. Data integrity error.");
             }
 
             return createdSupplierWithDetails;
         }
 
-        public async Task<Supplier?> UpdateSupplierAsync(Supplier updatedSupplier)
+        public async Task<SupplierDto> CreateSupplierAsync(CreateSupplierDto dto) 
         {
-            var existingSupplier = await _repository.GetByIdAsync(updatedSupplier.Id);
+            var existingSupplier = await _repository.GetByNameAsync(dto.Name);
+
+            if (existingSupplier != null)
+            {
+                throw new ConflictException(nameof(Supplier), dto.Name);
+            }
+
+            var supplierEntity = _mapper.Map<Supplier>(dto);
+
+            await _repository.AddAsync(supplierEntity);
+            await _repository.SaveChangesAsync();
+
+            var createdSupplierWithDetails = await _repository.GetByIdAsync(supplierEntity.Id);
+
+            if (createdSupplierWithDetails == null)
+            {
+                throw new InvalidOperationException($"Failed to retrieve the created Supplier " +
+                                                    $"with ID {supplierEntity.Id}. Data integrity error.");
+            }
+
+            var createdDto = _mapper.Map<SupplierDto>(createdSupplierWithDetails);
+
+            return createdDto;
+        }
+
+
+        public async Task<SupplierDto> UpdateSupplierAsync(int id, CreateSupplierDto dto)
+        {
+            var existingSupplier = await _repository.GetByIdAsync(id);
 
             if (existingSupplier == null)
             {
-                throw new NotFoundException(nameof(Supplier), updatedSupplier.Id);
+                throw new NotFoundException(nameof(Supplier), id);
             }
 
-            if (existingSupplier.Name != updatedSupplier.Name)
+            if (existingSupplier.Name != dto.Name)
             {
-                var supplierWithNewName = await _repository.GetByNameAsync(updatedSupplier.Name);
+                var supplierWithNewName = await _repository.GetByNameAsync(dto.Name);
 
-                if (supplierWithNewName != null)
+                if (supplierWithNewName != null && supplierWithNewName.Id != id)
                 {
-                    throw new ConflictException(nameof(Supplier), updatedSupplier.Id);
+                    throw new ConflictException(nameof(Supplier), dto.Name); 
                 }
             }
 
-
-            existingSupplier.Name = updatedSupplier.Name;
-            existingSupplier.ContactEmail = updatedSupplier.ContactEmail;
+            _mapper.Map(dto, existingSupplier);
 
             existingSupplier.UpdatedAt = DateTime.UtcNow;
 
-            _repository.Update(existingSupplier); 
-            await _repository.SaveChangesAsync(); 
+            _repository.Update(existingSupplier);
+            await _repository.SaveChangesAsync();
 
             var supplierWithDetails = await _repository.GetByIdAsync(existingSupplier.Id);
 
-            return supplierWithDetails;
+            var updatedDto = _mapper.Map<SupplierDto>(supplierWithDetails);
+
+            return updatedDto;
         }
 
         public async Task DeleteSupplierAsync(int id)
