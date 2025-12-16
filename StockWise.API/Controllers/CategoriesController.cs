@@ -1,11 +1,9 @@
-﻿using AutoMapper;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StockWise.API.Extensions;
 using StockWise.API.Filters;
 using StockWise.Application.DTOs.Catergory;
-using StockWise.Application.Services;
-using StockWise.Domain.Entities;
-using Microsoft.AspNetCore.Authorization;
+using StockWise.Application.Interfaces;
 
 namespace StockWise.API.Controllers;
 
@@ -15,12 +13,10 @@ namespace StockWise.API.Controllers;
 public class CategoriesController : ControllerBase
 {
     private readonly ICategoryService _categoryService;
-    private readonly IMapper _mapper;
 
-    public CategoriesController(ICategoryService categoryService, IMapper mapper)
+    public CategoriesController(ICategoryService categoryService)
     {
         _categoryService = categoryService;
-        _mapper = mapper;
     }
 
     /// <summary>
@@ -34,11 +30,8 @@ public class CategoriesController : ControllerBase
     {
         var categories = await _categoryService.GetAllCategoriesAsync();
 
-        var categoryDtos = _mapper.Map<List<CategoryDto>>(categories);
-
-        return Ok(categoryDtos);
+        return Ok(categories);
     }
-
 
     /// <summary>
     /// Retrieves the category with the specified identifier.
@@ -55,11 +48,8 @@ public class CategoriesController : ControllerBase
     {
         var category = await _categoryService.GetCategoryByIdAsync(id);
 
-        var categoryDto = _mapper.Map<CategoryDto>(category);
-
-        return Ok(categoryDto);
+        return Ok(category);
     }
-
 
     /// <summary>
     /// Creates a new category.
@@ -73,15 +63,10 @@ public class CategoriesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ApiError))]
     public async Task<ActionResult<CategoryDto>> Create(CreateCategoryDto createDto)
     {
-        var categoryEntity = _mapper.Map<Category>(createDto);
-
-        var createdCategory = await _categoryService.CreateCategoryAsync(categoryEntity);
-
-        var createdDto = _mapper.Map<CategoryDto>(createdCategory);
+        var createdDto = await _categoryService.CreateCategoryAsync(createDto);
 
         return CreatedAtAction(nameof(GetCategoryById), new { id = createdDto.Id }, createdDto);
     }
-
 
     /// <summary>
     /// Updates the category with the specified identifier.
@@ -98,13 +83,8 @@ public class CategoriesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ApiError))]
     public async Task<ActionResult<CategoryDto>> Update(int id, CreateCategoryDto updateDto)
     {
-        var categoryEntity = _mapper.Map<Category>(updateDto);
 
-        categoryEntity.Id = id;
-
-        var updatedCategory = await _categoryService.UpdateCategoryAsync(categoryEntity);
-
-        var updatedDto = _mapper.Map<CategoryDto>(updatedCategory);
+        var updatedDto = await _categoryService.UpdateCategoryAsync(id, updateDto);
 
         return Ok(updatedDto);
     }

@@ -1,26 +1,22 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StockWise.API.Extensions;
 using StockWise.API.Filters;
 using StockWise.Application.DTOs.Supplier;
-using StockWise.Application.Services;
-using StockWise.Domain.Entities;
+using StockWise.Application.Interfaces;
 
 namespace StockWise.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-//[Authorize]
+[Authorize]
 public class SupplierController : ControllerBase
 {
     private readonly ISupplierService _supplierService;
-    private readonly IMapper _mapper;
 
-    public SupplierController(ISupplierService supplierService, IMapper mapper)
+    public SupplierController(ISupplierService supplierService)
     {
         _supplierService = supplierService;
-        _mapper = mapper;
     }
 
     /// <summary>
@@ -34,9 +30,7 @@ public class SupplierController : ControllerBase
     {
         var supplier = await _supplierService.GetAllSuppliersAsync();
 
-        var supplierDtos = _mapper.Map<List<SupplierDto>>(supplier);
-
-        return Ok(supplierDtos);
+        return Ok(supplier);
     }
 
     /// <summary>
@@ -54,9 +48,7 @@ public class SupplierController : ControllerBase
     {
         var supplier = await _supplierService.GetSupplierByIdAsync(id);
 
-        var supplierDto = _mapper.Map<SupplierDto>(supplier);
-
-        return Ok(supplierDto);
+        return Ok(supplier);
     }
 
     /// <summary>
@@ -71,13 +63,9 @@ public class SupplierController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ApiError))]
     public async Task<ActionResult<SupplierDto>> Create(CreateSupplierDto createDto)
     {
-        var supplierEntity = _mapper.Map<Supplier>(createDto);
+        var supplier = await _supplierService.CreateSupplierAsync(createDto);
 
-        var createdSupplier = await _supplierService.CreateSupplierAsync(supplierEntity);
-
-        var createdDto = _mapper.Map<SupplierDto>(createdSupplier);
-
-        return CreatedAtAction(nameof(GetSupplierById), new { id = createdDto.Id }, createdDto);
+        return CreatedAtAction(nameof(GetSupplierById), new { id = supplier.Id }, supplier);
     }
 
     /// <summary>
@@ -93,15 +81,9 @@ public class SupplierController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ApiError))]
     [ProducesResponseType(StatusCodes.Status409Conflict, Type = typeof(ApiError))]
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ApiError))]
-    public async Task<ActionResult<SupplierDto>> Update(int id,CreateSupplierDto updateDto)
+    public async Task<ActionResult<SupplierDto>> Update(int id, CreateSupplierDto updateDto)
     {
-        var supplierEntity = _mapper.Map<Supplier>(updateDto);
-
-        supplierEntity.Id = id;
-
-        var updatedSupplier = await _supplierService.UpdateSupplierAsync(supplierEntity);
-
-        var updatedDto = _mapper.Map<SupplierDto>(updatedSupplier);
+        var updatedDto = await _supplierService.UpdateSupplierAsync(id, updateDto);
 
         return Ok(updatedDto);
     }
