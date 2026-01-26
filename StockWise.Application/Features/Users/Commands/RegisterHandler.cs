@@ -27,7 +27,10 @@ namespace StockWise.Application.Features.Users.Commands
             var user = new User
             {
                 Username = request.Username,
-                Role = (UserRole)request.Role
+                Email = request.Email,
+                FullName = request.FullName,
+                Role = (UserRole)request.Role,
+                IsActive = true
             };
 
             // AQUÍ SE CREA EL HASH REAL

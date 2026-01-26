@@ -2,7 +2,9 @@
 using StockWise.Application.DTOs.Catergory;
 using StockWise.Application.DTOs.Product;
 using StockWise.Application.DTOs.Supplier;
+using StockWise.Application.DTOs.User;
 using StockWise.Domain.Entities;
+using StockWise.Domain.Entities.Enums;
 
 namespace StockWise.Application.Mappers
 {
@@ -52,6 +54,25 @@ namespace StockWise.Application.Mappers
 
             // G. MAPEADO DE SUPPLIER (Entrada)
             CreateMap<CreateSupplierDto, Supplier>();
+
+            // DENTRO DE: 1. MAPEOS DE ENTIDAD A DTO (SALIDA DE API)
+            CreateMap<User, UserDto>()
+                // Convertimos el Enum Role a string para que el Front lo lea fácil
+                .ForMember(dest => dest.Role, opt => opt.MapFrom(src => src.Role.ToString()));
+
+            CreateMap<UserUpdateDto, User>()
+                .ForMember(dest => dest.PasswordHash, opt => opt.Ignore())
+                .ForMember(dest => dest.Username, opt => opt.Ignore())
+                .ForMember(dest => dest.Role, opt => opt.MapFrom((src, dest) =>
+                {
+                    // Si el DTO trae un rol, intentamos convertirlo al Enum
+                    if (!string.IsNullOrEmpty(src.Role) && Enum.TryParse<UserRole>(src.Role, out var roleEnum))
+                    {
+                        return roleEnum;
+                    }
+                    // Si viene nulo o vacío, mantenemos el que ya tenía el usuario
+                    return dest.Role;
+                }));
         }
     }
 }
