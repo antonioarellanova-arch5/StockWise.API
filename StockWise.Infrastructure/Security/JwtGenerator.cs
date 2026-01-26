@@ -22,10 +22,12 @@ namespace StockWise.Infrastructure.Security
         public string CreateToken(User user)
         {
             var claims = new List<Claim>
-        {
-            new Claim(JwtRegisteredClaimNames.NameId, user.Username),
-            new Claim(ClaimTypes.Role, user.Role.ToString())
-        };
+            {
+                new Claim(JwtRegisteredClaimNames.NameId, user.Username),
+                new Claim(ClaimTypes.Role, user.Role.ToString()),
+                new Claim("fullName", user.FullName)
+            };
+
 
             var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha256Signature);
 

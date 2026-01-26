@@ -44,6 +44,9 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ISupplierRepository, SupplierRepository>();
 builder.Services.AddScoped<ISupplierService, SupplierService>();
 
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserService, UserService>();
+
 builder.Services.AddScoped<ValidatePositiveIdFilter>();
 
 // Esta línea le dice a MediatR: "Mira en el proyecto donde está definido
@@ -135,7 +138,17 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+// En Program.cs de tu Web API
+builder.Services.AddCors(options => {
+    options.AddPolicy("AllowReactApp",
+        policy => policy.WithOrigins("http://localhost:5173") // URL de tu React
+                        .AllowAnyMethod()
+                        .AllowAnyHeader());
+});
+
 var app = builder.Build();
+
+app.UseCors("AllowReactApp"); // Debe ir antes de app.MapControllers()
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -157,3 +170,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+
