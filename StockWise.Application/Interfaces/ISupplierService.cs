@@ -5,7 +5,7 @@ namespace StockWise.Application.Interfaces
     public interface ISupplierService
     {
         Task<IEnumerable<SupplierDto>> GetAllSuppliersAsync();
-        Task<SupplierDto> GetSupplierByIdAsync(int id);
+        Task<SupplierByIdDto> GetSupplierByIdAsync(int id);
         Task<SupplierDto> CreateSupplierAsync(CreateSupplierDto newSupplier);
         Task<SupplierDto> UpdateSupplierAsync(int id, CreateSupplierDto dto);
         Task DeleteSupplierAsync(int id);

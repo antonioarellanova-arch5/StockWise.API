@@ -17,12 +17,18 @@ namespace StockWise.Infrastructure.Repositories
 
         public async Task<IEnumerable<Supplier>> GetAllAsync()
         {
-            return await _context.Suppliers.ToListAsync();
+            return await _context.Suppliers
+                .OrderBy(s => s.Name)
+                .ThenBy(s => s.ContactEmail)
+                .ToListAsync();
         }
 
         public async Task<Supplier?> GetByIdAsync(int id)
         {
-            return await _context.Suppliers.FirstOrDefaultAsync(x => x.Id == id);
+            return await _context.Suppliers
+                .Include(s => s.ProductSuppliers)       
+                .ThenInclude(ps => ps.Product)          
+                .FirstOrDefaultAsync(x => x.Id == id);
         }
 
         public async Task AddAsync(Supplier supplier) => await _context.Suppliers.AddAsync(supplier);

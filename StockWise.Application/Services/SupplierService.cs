@@ -27,7 +27,7 @@ namespace StockWise.Application.Services
             return _mapper.Map<IEnumerable<SupplierDto>>(supplier);
         }
 
-        public async Task<SupplierDto> GetSupplierByIdAsync(int id)
+        public async Task<SupplierByIdDto> GetSupplierByIdAsync(int id)
         {
             var supplier = await _repository.GetByIdAsync(id);
 
@@ -36,7 +36,7 @@ namespace StockWise.Application.Services
                 throw new NotFoundException(nameof(Supplier), id);
             }
 
-            var supplierDto = _mapper.Map<SupplierDto>(supplier);
+            var supplierDto = _mapper.Map<SupplierByIdDto>(supplier);
 
             return supplierDto;
         }

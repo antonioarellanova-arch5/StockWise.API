@@ -40,11 +40,11 @@ public class SupplierController : ControllerBase
     /// <returns></returns>
     [HttpGet("{id}")]
     [ServiceFilter(typeof(ValidatePositiveIdFilter))]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SupplierDto))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SupplierByIdDto))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ApiError))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ApiError))]
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ApiError))]
-    public async Task<ActionResult<SupplierDto>> GetSupplierById(int id)
+    public async Task<ActionResult<SupplierByIdDto>> GetSupplierById(int id)
     {
         var supplier = await _supplierService.GetSupplierByIdAsync(id);
 

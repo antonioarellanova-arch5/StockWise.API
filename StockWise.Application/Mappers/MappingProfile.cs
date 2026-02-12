@@ -73,52 +73,13 @@ namespace StockWise.Application.Mappers
                     // Si viene nulo o vacío, mantenemos el que ya tenía el usuario
                     return dest.Role;
                 }));
+
+
+            CreateMap<Supplier, SupplierByIdDto>()
+                .ForMember(dest => dest.Products, opt => opt.MapFrom(src =>
+                    src.ProductSuppliers.Select(ps => ps.Product)));
+
+            CreateMap<Product, ProductSummaryDto>();
         }
     }
 }
-
-
-
-
-
-////*******  PRODUCT  ********//
-
-//// Mapeo de SALIDA (Entity -> DTO)
-//CreateMap<Product, ProductDto>()
-//    .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name));
-
-////  Mapeo de Product a DTO
-//CreateMap<Product, ProductDto>()
-//    // Asume que también tienes mapeo para Category, si no, añádelo
-//    // .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
-
-//    // 💡 Lógica N:M: Mapear la colección de relaciones a la colección de DTOs de Supplier
-//    .ForMember(dest => dest.Suppliers, opt => opt.MapFrom(src =>
-//        // Navegamos por ProductSuppliers, seleccionamos la propiedad Supplier de cada elemento de unión,
-//        // y la mapeamos al DTO ligero.
-//        src.ProductSuppliers.Select(ps => ps.Supplier).ToList()));
-
-
-
-//// Mapeo de ENTRADA (DTO -> Entity)
-//CreateMap<CreateProductDto, Product>()
-//    // Ignoramos el ID, ya que la DB lo genera
-//    .ForMember(dest => dest.Id, opt => opt.Ignore())
-//    // Ignoramos la Entidad Category, ya que solo necesitamos CategoryId
-//    .ForMember(dest => dest.Category, opt => opt.Ignore());
-
-//CreateMap<ProductUpdateDto, Product>()
-//    .ForMember(dest => dest.Category, opt => opt.Ignore()); // Ignoramos la navegación Category
-
-////*******  CATEGROY  ********//
-//CreateMap<Category, CategoryDto>();
-//CreateMap<CreateCategoryDto, Category>();
-
-////*******  SUPPLIER  ********//
-
-//CreateMap<CreateSupplierDto, Supplier>();
-//CreateMap<Supplier, SupplierDto>();
-
-
-//// 🆕 Mapeo de Supplier (la entidad completa) a DTO ligero
-//CreateMap<Supplier, SupplierRelationshipDto>();
