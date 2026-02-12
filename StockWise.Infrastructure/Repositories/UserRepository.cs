@@ -17,8 +17,8 @@ namespace StockWise.Infrastructure.Repositories
         public async Task<IEnumerable<User>> GetAllAsync()
         {
             return await _context.Users
-                .OrderByDescending(u => u.IsActive) 
-                .ThenBy(u => u.FullName)
+                .OrderBy(u => u.FullName) 
+                .ThenBy(u => u.Username)  
                 .ToListAsync();
         }
 

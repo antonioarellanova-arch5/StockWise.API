@@ -58,7 +58,7 @@ public class UsersController : ControllerBase
     /// Updates the details of an existing user with the specified identifier.
     /// </summary>
     /// <param name="id">The unique identifier of the user to update. Must be a positive integer.</param>
-    /// <param name="updateDto">An object containing the updated user information. Cannot be null.</param>
+    /// <param name="update">An object containing the updated user information. Cannot be null.</param>
     /// <returns>An <see cref="ActionResult{T}"/> containing the updated user details if the update is successful; otherwise, an
     /// error response indicating the reason for failure.</returns>
     [HttpPut("{id}")]
