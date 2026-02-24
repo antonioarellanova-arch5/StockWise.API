@@ -11,5 +11,6 @@ namespace StockWise.Domain.Interfaces
         void Update(Product product);
         void Delete(Product product);
         Task<Product?> GetByNameAsync(string name);
+        Task<IEnumerable<Product>> GetBySupplierIdAsync(int supplierId);
     }
 }

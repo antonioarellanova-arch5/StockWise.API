@@ -41,28 +41,32 @@ namespace StockWise.Application.Services
             return supplierDto;
         }
 
-        public async Task<Supplier> CreateSupplierAsync(Supplier newSupplier)
-        {
-            var existingSupplier = await _repository.GetByNameAsync(newSupplier.Name);
+        // TODO: Eliminar este método tras verificar que el flujo basado en DTO funciona correctamente en el Front.  
+       
+        // Este método expone la entidad directamente y rompe el principio de encapsulamiento.
 
-            if (existingSupplier != null)
-            {
-                throw new ConflictException(nameof(Supplier), newSupplier.Name);
-            }
+        //public async Task<Supplier> CreateSupplierAsync(Supplier newSupplier)
+        //{
+        //    var existingSupplier = await _repository.GetByNameAsync(newSupplier.Name);
 
-            await _repository.AddAsync(newSupplier);
-            await _repository.SaveChangesAsync();
+        //    if (existingSupplier != null)
+        //    {
+        //        throw new ConflictException(nameof(Supplier), newSupplier.Name);
+        //    }
 
-            var createdSupplierWithDetails = await _repository.GetByIdAsync(newSupplier.Id);
+        //    await _repository.AddAsync(newSupplier);
+        //    await _repository.SaveChangesAsync();
 
-            if (createdSupplierWithDetails == null)
-            {
-                throw new InvalidOperationException($"Failed to retrieve the created Supplier " +
-                    $"with ID {newSupplier.Id}. Data integrity error.");
-            }
+        //    var createdSupplierWithDetails = await _repository.GetByIdAsync(newSupplier.Id);
 
-            return createdSupplierWithDetails;
-        }
+        //    if (createdSupplierWithDetails == null)
+        //    {
+        //        throw new InvalidOperationException($"Failed to retrieve the created Supplier " +
+        //            $"with ID {newSupplier.Id}. Data integrity error.");
+        //    }
+
+        //    return createdSupplierWithDetails;
+        //}
 
         public async Task<SupplierDto> CreateSupplierAsync(CreateSupplierDto dto) 
         {

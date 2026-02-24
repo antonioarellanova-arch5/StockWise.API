@@ -1,5 +1,4 @@
-﻿using StockWise.Domain.Entities;
-using StockWise.Domain.Entities.Enums;
+﻿using StockWise.Domain.Entities.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace StockWise.Domain.Entities

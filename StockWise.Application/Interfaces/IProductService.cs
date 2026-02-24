@@ -1,4 +1,5 @@
 ﻿using StockWise.Application.DTOs.Product;
+using StockWise.Domain.Entities;
 
 namespace StockWise.Application.Interfaces
 {
@@ -9,6 +10,7 @@ namespace StockWise.Application.Interfaces
         Task<ProductDto> CreateProductAsync(CreateProductDto dto);
         Task<ProductDto> UpdateProductAsync(int id, ProductUpdateDto dto);
         Task DeleteProductAsync(int id);
+        Task<IEnumerable<ProductAutocompleteDto>> GetProductsBySupplierAsync(int supplierId);
     }
 }
 

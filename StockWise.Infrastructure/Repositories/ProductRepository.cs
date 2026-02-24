@@ -5,7 +5,6 @@ using StockWise.Infrastructure.Persistence;
 
 namespace StockWise.Infrastructure.Repositories
 {
-
     public class ProductRepository : IProductRepository
     {
         private readonly StockWiseDbContext _context;
@@ -18,11 +17,11 @@ namespace StockWise.Infrastructure.Repositories
         public async Task<IEnumerable<Product>> GetAllAsync()
         {
             return await _context.Products
-               .AsNoTracking()
-               .Include(p => p.Category)
-               .Include(p => p.ProductSuppliers)
-                   .ThenInclude(ps => ps.Supplier)
-               .ToListAsync();
+                .AsNoTracking()
+                .Include(p => p.Category)
+                .Include(p => p.ProductSuppliers) 
+                    .ThenInclude(ps => ps.Supplier)
+                .ToListAsync();
         }
 
         public async Task<Product?> GetByIdAsync(int id)
@@ -54,6 +53,14 @@ namespace StockWise.Infrastructure.Repositories
         {
             return await _context.Products
                                  .FirstOrDefaultAsync(p => p.Name == name);
+        }
+
+        public async Task<IEnumerable<Product>> GetBySupplierIdAsync(int supplierId)
+        {
+            return await _context.Products
+               .AsNoTracking()
+               .Where(p => p.ProductSuppliers.Any(ps => ps.SupplierId == supplierId))
+               .ToListAsync();
         }
 
     }
