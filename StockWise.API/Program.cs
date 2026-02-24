@@ -47,6 +47,9 @@ builder.Services.AddScoped<ISupplierService, SupplierService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 
+builder.Services.AddScoped<IPurchaseRepository, PurchaseRepository>();
+builder.Services.AddScoped<IPurchaseService, PurchaseService>();
+
 builder.Services.AddScoped<ValidatePositiveIdFilter>();
 
 // Esta línea le dice a MediatR: "Mira en el proyecto donde está definido

@@ -14,9 +14,10 @@ namespace StockWise.Infrastructure.Persistence
         public DbSet<User> Users { get; set; } = null!;
         public DbSet<Product> Products { get; set; } = null!;
         public DbSet<Category> Categories { get; set; } = null!;
-
         public DbSet<Supplier> Suppliers { get; set; } 
         public DbSet<ProductSupplier> ProductSuppliers { get; set; } 
+        public DbSet<Purchase> Purchases { get; set; } 
+        public DbSet<PurchaseDetail> PurchaseDetails { get; set; } 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -41,8 +42,29 @@ namespace StockWise.Infrastructure.Persistence
             modelBuilder.Entity<Product>()
                 .Property(p => p.Price)
                 .HasPrecision(18, 2);
+
+            // 1. Configuración de Precisión para Compras (Igual que hiciste con Product)
+            modelBuilder.Entity<Purchase>()
+                .Property(p => p.TotalCost)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<PurchaseDetail>()
+                .Property(pd => pd.UnitPrice)
+                .HasPrecision(18, 2);
+
+            // 2. Comportamiento de Borrado (Opcional pero recomendado)
+            // Si borras una Compra (Purchase), se borran automáticamente sus detalles (Details)
+            modelBuilder.Entity<Purchase>()
+                .HasMany(p => p.Details)
+                .WithOne(pd => pd.Purchase)
+                .HasForeignKey(pd => pd.PurchaseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Product>()
+                .Property(p => p.Price)
+                .HasPrecision(18, 2);
         }
     }
 }
-
-

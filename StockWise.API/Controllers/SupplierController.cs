@@ -148,6 +148,4 @@ public class SupplierController : ControllerBase
 
         return NoContent();
     }
-
-
 }

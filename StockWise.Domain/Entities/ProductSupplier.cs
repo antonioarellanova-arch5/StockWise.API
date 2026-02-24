@@ -1,6 +1,4 @@
-﻿using StockWise.Domain.Entities;
-
-namespace StockWise.Domain.Entities
+﻿namespace StockWise.Domain.Entities
 {
     public class ProductSupplier
     {

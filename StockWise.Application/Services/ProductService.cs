@@ -152,6 +152,14 @@ namespace StockWise.Application.Services
             await _repository.SaveChangesAsync();
         }
 
+        public async Task<IEnumerable<ProductAutocompleteDto>> GetProductsBySupplierAsync(int supplierId)
+        {
+            var products = await _repository.GetBySupplierIdAsync(supplierId);
+
+            return _mapper.Map<IEnumerable<ProductAutocompleteDto>>(products);
+        }
+
+
     }
 }
 

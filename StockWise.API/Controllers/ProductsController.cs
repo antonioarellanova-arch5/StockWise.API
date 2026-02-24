@@ -121,5 +121,17 @@ public class ProductsController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>
+    /// autocomplete products by supplier id
+    /// </summary>
+    /// <param name="supplierId"></param>
+    /// <returns></returns>
+    [HttpGet("by-supplier/{supplierId}")]
+    public async Task<ActionResult<IEnumerable<ProductAutocompleteDto>>> GetBySupplier(int supplierId)
+    {
+        var products = await _productService.GetProductsBySupplierAsync(supplierId);
+        return Ok(products);
+    }
+
 
 }
