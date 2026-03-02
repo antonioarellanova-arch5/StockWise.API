@@ -8,11 +8,13 @@ namespace StockWise.API.Filters
     public class ValidatePositiveIdFilter : IActionFilter
     {
         private readonly ProblemDetailsFactory _problemDetailsFactory;
+        // inyectamos el logger para registrar los intentos de acceso con ID no válidos
+        private readonly ILogger<ValidatePositiveIdFilter> _logger;
 
-        // Inyección de dependencias para crear el objeto ApiError/ProblemDetails
-        public ValidatePositiveIdFilter(ProblemDetailsFactory problemDetailsFactory)
+        public ValidatePositiveIdFilter(ProblemDetailsFactory problemDetailsFactory, ILogger<ValidatePositiveIdFilter> logger)
         {
             _problemDetailsFactory = problemDetailsFactory;
+            _logger = logger;
         }
 
         // Se ejecuta ANTES de que el método del controlador sea invocado
@@ -24,6 +26,9 @@ namespace StockWise.API.Filters
                 // 2. Verificar la condición: ID debe ser positivo
                 if (id <= 0)
                 {
+                    _logger.LogWarning("Validación fallida: El ID '{Id}' no es positivo. Ruta: {Path}",
+                        id, context.HttpContext.Request.Path);
+
                     // 3. Crear el objeto de error (similar a tu ApiError, pero ProblemDetails es el estándar)
                     // Usamos ProblemDetailsFactory para crear un 400 estándar
                     var problemDetails = _problemDetailsFactory.CreateProblemDetails(
@@ -33,7 +38,8 @@ namespace StockWise.API.Filters
                         detail: $"The provided ID '{id}' must be a positive integer."
                     );
 
-                    // 4. Detener el pipeline y devolver el 400
+
+                    // 4. Cortar el pipeline y devolver 400
                     context.Result = new ObjectResult(problemDetails)
                     {
                         StatusCode = StatusCodes.Status400BadRequest,
@@ -41,7 +47,7 @@ namespace StockWise.API.Filters
                     };
 
                     // Opcional: Registrar el error
-                    // Aquí podrías usar ILogger para registrar que se bloqueó una petición inválida.
+                    // Aquí podríamos usar ILogger para registrar que se bloqueó una petición inválida.
                 }
             }
         }
@@ -53,4 +59,4 @@ namespace StockWise.API.Filters
     }
 }
 
-
+        

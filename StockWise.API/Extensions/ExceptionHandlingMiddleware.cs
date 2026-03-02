@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using StockWise.Application.Exceptions;
+﻿using StockWise.Application.Exceptions;
 using System.Net;
 
 namespace StockWise.API.Extensions
@@ -24,49 +23,62 @@ namespace StockWise.API.Extensions
             }
             catch (Exception ex)
             {
-                // Si ocurre una excepción, la atrapamos y la manejamos
-                _logger.LogError(ex, "Ha ocurrido una excepción no controlada.");
-
-                // Mapeamos la excepción a una respuesta HTTP
                 await HandleExceptionAsync(context, ex);
             }
         }
 
-        private static Task HandleExceptionAsync(HttpContext context, Exception exception)
+        private async Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
-            // 1. Asignar el código de estado por defecto (500 Internal Server Error)
             var statusCode = HttpStatusCode.InternalServerError;
             var title = "An internal server error occurred.";
-            string type = "https://tools.ietf.org/html/rfc7231#section-6.6.1"; // 500 error type
+            string type = "https://tools.ietf.org/html/rfc7231#section-6.6.1";
             string detail = exception.Message;
 
-            // 2. Mapear excepciones específicas
             if (exception is NotFoundException)
             {
-                statusCode = HttpStatusCode.NotFound; // 404
+                statusCode = HttpStatusCode.NotFound;
                 title = "Resource Not Found";
                 type = "https://tools.ietf.org/html/rfc7231#section-6.5.4";
             }
             else if (exception is ConflictException)
             {
-                statusCode = HttpStatusCode.Conflict; // 409
+                statusCode = HttpStatusCode.Conflict;
                 title = "Conflict or Resource Duplication";
                 type = "https://tools.ietf.org/html/rfc7231#section-6.5.8";
             }
             else if (exception is ValidationException)
             {
-                statusCode = HttpStatusCode.BadRequest; // 400
+                statusCode = HttpStatusCode.BadRequest;
                 title = "Business Rule Validation Failed";
                 type = "https://tools.ietf.org/html/rfc7231#section-6.5.1";
-                // NOTA: Si necesitas devolver los Errors del ValidationException,
-                // tendrías que serializar un objeto ProblemDetails más complejo que incluya la propiedad "Errors".
             }
 
-            // 3. Configurar la respuesta
+            // --- LOGGING INTELIGENTE ---
+
+            // Obtenemos datos de la petición para que el log sea útil
+            // Método HTTP (GET, POST, etc.) y ruta (ej. /api/products/5)
+            var method = context.Request.Method;
+            var path = context.Request.Path;
+
+            // Si es un error 500 (Error interno), usamos LogError y guardamos el rastro (ex)
+            if (statusCode == HttpStatusCode.InternalServerError)
+            {
+                _logger.LogError(exception,
+                    "FALLO CRÍTICO: {Method} {Path} respondió 500. Detalle: {Detail}",
+                    method, path, detail);
+            }
+            else
+            {
+                // Si es 400, 404, 409... usamos LogWarning. 
+                // No pasamos la 'exception' completa para no ensuciar el log con el rastro de código (stack trace)
+                _logger.LogWarning("AVISO DE API: {Method} {Path} respondió {StatusCode}. Motivo: {Detail}",
+                    method, path, (int)statusCode, detail);
+            }
+
+            // --- Configuración de la respuesta final ---
             context.Response.ContentType = "application/problem+json";
             context.Response.StatusCode = (int)statusCode;
 
-            // 4. Crear el objeto ApiError
             var error = new ApiError
             {
                 Type = type,
@@ -75,10 +87,7 @@ namespace StockWise.API.Extensions
                 Detail = detail
             };
 
-            // 5. Serializar y escribir la respuesta
-            //return context.Response.WriteAsJsonAsync(problemDetails);
-            return context.Response.WriteAsJsonAsync(error);
-
+            await context.Response.WriteAsJsonAsync(error);
         }
 
     }
